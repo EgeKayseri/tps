@@ -12,6 +12,9 @@ namespace TPS.EditorTools
     {
         private const string KlasorAnahtari = "/Art/Animations/";
 
+        private static readonly System.Text.RegularExpressions.Regex TekSeferlikRegex =
+            new System.Text.RegularExpressions.Regex("Enter|Exit|Roll|Dodge|Turn|Hit|Shoot|Reload|Death|Jump");
+
         private bool HedefMi => assetPath.Replace('\\', '/').Contains(KlasorAnahtari)
                                 && assetPath.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase);
 
@@ -40,8 +43,10 @@ namespace TPS.EditorTools
             var klipler = imp.defaultClipAnimations;
             foreach (var k in klipler)
             {
-                k.name = k.name.Replace("Armature|", "");
-                bool dongu = k.name.EndsWith("_Loop");
+                k.name = k.name.Replace("Armature|", "").Replace(' ', '_');
+                // UAL1 döngüleri "_Loop" ile biter; Cinevva kliplerinde ise tek seferlik olanlar adlarından bellidir.
+                bool dongu = k.name.EndsWith("_Loop")
+                             || (assetPath.Contains("/Cinevva/") && !TekSeferlikRegex.IsMatch(k.name));
                 k.loopTime = dongu;
                 k.loopPose = false;
 
